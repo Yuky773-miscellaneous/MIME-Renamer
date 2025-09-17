@@ -1,0 +1,46 @@
+#!/bin/bash
+
+logfile="rename_log.txt"
+echo "=== Rename start $(date) ===" >> "$logfile"
+
+for f in *; do
+    if [ -f "$f" ]; then
+        type=$(file --mime-type -b "$f")
+
+        # MIMEタイプを参照
+        case "$type" in
+            video/mp4)        ext="mp4" ;;
+            video/x-matroska) ext="mkv" ;;
+            video/x-msvideo)  ext="avi" ;;
+            video/webm)       ext="webm" ;;
+            video/quicktime)  ext="mov" ;;
+            video/mpeg)       ext="mpg" ;;
+            video/x-flv)      ext="flv" ;;
+            video/ogg)        ext="ogg" ;;
+            video/x-ms-wmv)   ext="wmv" ;;
+            video/mp2t)       ext="ts" ;;
+            video/3gpp)       ext="3gp" ;;
+            *)
+                echo "exception: $f ($type)" | tee -a "$logfile"
+                continue
+                ;;
+        esac
+
+        # 名前新規作成（ナンバリングを添えて)
+        base="${f%.*}"
+        newname="$base.$ext"
+        counter=1
+        while [ -e "$newname" ]; do
+            newname="${base}_$counter.$ext"
+            counter=$((counter+1))
+        done
+
+        # リネーム処理など
+        if [ "$f" != "$newname" ]; then
+            echo "$f -> $newname" | tee -a "$logfile"
+            mv "$f" "$newname"
+        fi
+    fi
+done
+
+echo "=== rename end $(date) ===" >> "$logfile"
